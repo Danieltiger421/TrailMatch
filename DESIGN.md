@@ -34,7 +34,7 @@ With more time, I’d add an optional driving-time estimate. The circle helps na
 
 TrailMatch started with my idea for a site that finds hikes near a point on a map. I used OpenAI Codex through ChatGPT to build the initial prototype. As I worked through the code, I tried to connect the search and filtering to what I knew from CS50. When I got stuck on how to implement or simplify something, I asked ChatGPT for an explanation or an example. I also used Codex to help check the code in Node, research trail and photo sources, and draft the documentation.
 
-Codex generated substantial parts of the initial HTML and CSS, the interface and filtering in `app.js`, and the Leaflet integration and radius search in `map.js`. It also helped compile the trail catalogue and photo information.
+Codex generated parts and aided some of the initial HTML and CSS, the interface and filtering in `app.js`, and the Leaflet integration and radius search in `map.js' for areas that I did not know how to go forward with or understand how to implement the idea. It also helped compile the trail catalogue and photo information.
 
 1. **Filter logic.** I thought about the filter as checking one hike at a time and adding it to a list if it passes. I asked ChatGPT how to write the logic with loops and `if` statements I could follow. Codex gave me revised code for the filter loop, input validation, empty-results messages, and card buttons. I kept those revisions and asked for comments on the parts I wanted to understand better. I left the difficulty check and scenery matcher as they were because I could already follow what they did.
 
