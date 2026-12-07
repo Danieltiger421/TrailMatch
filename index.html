@@ -1,0 +1,182 @@
+<!doctype html>
+<!-- I used OpenAI Codex through ChatGPT to help build the first version of this page. -->
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Drop a pin, choose a radius and find short day hikes and summit routes across New England.">
+  <meta name="theme-color" content="#f8f8f0">
+  <title>TrailMatch · Find your next trail</title>
+
+  <!-- I used ChatGPT to figure out which library files the map needed.
+       Leaflet draws the map, and polygon-clipping keeps the shading inside New England. -->
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/leaflet.js" defer></script>
+  <script src="vendor/polygon-clipping.js" defer></script>
+
+  <!-- ChatGPT helped me work out the script order. Load the data first
+       so app.js and map.js can use it when they run. -->
+  <script src="boundaries.js" defer></script>
+  <script src="trails.js" defer></script>
+  <script src="card-photos.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="map.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#catalogue">Skip to trails</a>
+
+  <header class="site-header frame">
+    <a class="brand" href="#top" aria-label="TrailMatch home">
+      <span class="brand-mark" data-icon="mountain"></span><span>TrailMatch</span>
+    </a>
+  </header>
+
+  <main>
+    <section class="map-section frame" id="map-section" aria-labelledby="intro-title" tabindex="-1">
+      <div class="map-intro">
+        <p class="eyebrow"><span data-icon="compass"></span> New England trail finder</p>
+        <h1 id="intro-title">Find trails <em>near a pin.</em></h1>
+        <p class="map-lead">Drop a pin to find day hikes and summit routes by trailhead distance.</p>
+
+        <!-- Pick a trailhead or set how far from the pin to search. -->
+        <form id="map-search">
+          <label for="jump">Jump to
+            <select id="jump">
+              <option value="">Choose a trailhead</option>
+            </select>
+          </label>
+          <label for="radius">Search radius
+            <span class="radius-input"><input type="number" id="radius" min="1" max="100" step="any" value="15" required inputmode="decimal" aria-label="Search radius in miles"><span aria-hidden="true">mi</span></span>
+          </label>
+          <div class="map-buttons">
+            <button class="button accent" id="search-trails" type="submit"><span data-icon="right"></span> Find trails</button>
+            <button class="map-text-button" id="clear-map" type="button" hidden>Clear pin</button>
+          </div>
+        </form>
+        <p id="map-status" class="map-status" role="status" aria-live="polite">Click inside New England or choose a trailhead.</p>
+      </div>
+
+      <div class="map-stage">
+        <!-- ChatGPT helped me connect this empty div to the Leaflet map in map.js.
+             The ID tells Leaflet where to draw the map. -->
+        <div id="trail-map" aria-label="Interactive New England trail map"></div>
+        <div class="map-tools">
+          <button class="map-tool" type="button" id="centre-pin"><span data-icon="pin"></span> Pin map centre</button>
+          <button class="map-tool" type="button" id="reset-map" aria-label="Show all six New England states"><span data-icon="compass"></span> Region view</button>
+        </div>
+        <div class="map-pin-status" id="pin-status" hidden></div>
+        <div class="map-legend"><span data-icon="mountain"></span> Trailhead</div>
+        <noscript><p class="no-map">Enable JavaScript to use the trail map.</p></noscript>
+      </div>
+    </section>
+
+    <section class="catalogue frame" id="catalogue" aria-labelledby="collection-title" tabindex="-1">
+      <div class="section-heading">
+        <div>
+          <h2 id="collection-title">Explore New England hikes</h2>
+          <p id="collection-description">Local walks, short loops and summit hikes across New England.</p>
+        </div>
+        <label class="sort-control" for="sort">
+          <span>Sort by</span>
+          <select id="sort">
+            <option value="recommended">Recommended</option>
+            <option value="near" hidden>Nearest to pin</option>
+            <option value="distance">Shortest distance</option>
+            <option value="gain">Least elevation gain</option>
+            <option value="name">Trail name</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="catalogue-layout">
+        <aside class="filters" aria-labelledby="filters-title" id="filters-panel">
+          <div class="filter-heading">
+            <h3 id="filters-title"><span data-icon="filter"></span> Filters</h3>
+            <button class="text-button" id="reset" type="button">Reset</button>
+          </div>
+
+          <!-- Read these inputs in app.js each time the results change. -->
+          <form id="filters">
+            <label class="entry" for="hike-search">Search hikes
+              <span class="input-wrap">
+                <input id="hike-search" type="search" placeholder="Peak, trail or trailhead">
+              </span>
+            </label>
+            <label class="select-field" for="difficulty-filter">Difficulty
+              <select id="difficulty-filter">
+                <option value="">All difficulties</option>
+                <option value="Easy">Easy</option>
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+              </select>
+            </label>
+            <label class="select-field" id="region-field" for="region">Region
+              <select id="region">
+                <option value="">All regions</option>
+                <option value="connecticut">Connecticut</option>
+                <option value="maine">Maine</option>
+                <option value="massachusetts">Massachusetts</option>
+                <option value="new-hampshire">New Hampshire</option>
+                <option value="rhode-island">Rhode Island</option>
+                <option value="vermont">Vermont</option>
+              </select>
+            </label>
+            <label class="entry" for="distance"><span id="distance-caption">Max distance</span>
+              <span class="input-wrap"><input id="distance" aria-label="Maximum distance in miles" type="number" min="0" step="any" inputmode="decimal" placeholder="Any"><span aria-hidden="true">mi</span></span>
+            </label>
+            <label class="entry" for="gain" id="gain-field">Max elevation gain
+              <span class="input-wrap"><input id="gain" aria-label="Maximum elevation gain in feet" type="number" min="0" step="any" inputmode="decimal" placeholder="Any"><span aria-hidden="true">ft</span></span>
+            </label>
+
+            <!-- ChatGPT helped me connect these checkboxes to the scenery ranking.
+                 They share the name "scenery" so app.js can read all the checked values together. -->
+            <fieldset id="scenery-field">
+              <legend>Preferred scenery</legend>
+              <div class="scenery-options">
+                <label class="chip"><input type="checkbox" name="scenery" value="Summit"><span>Summit</span></label>
+                <label class="chip"><input type="checkbox" name="scenery" value="Coast"><span>Coast</span></label>
+                <label class="chip"><input type="checkbox" name="scenery" value="Lake"><span>Lake</span></label>
+                <label class="chip"><input type="checkbox" name="scenery" value="River"><span>River</span></label>
+                <label class="chip"><input type="checkbox" name="scenery" value="Forest"><span>Forest</span></label>
+                <label class="chip"><input type="checkbox" name="scenery" value="Waterfall"><span>Waterfall</span></label>
+              </div>
+            </fieldset>
+            <p class="filter-note" id="scenery-note">Scenery preferences move matching trails up the list.</p>
+            <p class="form-error" id="filter-error" role="alert" hidden>Enter a distance and gain of zero or more.</p>
+          </form>
+        </aside>
+
+        <div class="results">
+          <div class="results-meta">
+            <p id="results-count" role="status" aria-live="polite"></p>
+            <p class="units-note" id="units-note">Round-trip mileage <span aria-hidden="true">·</span> Sourced elevation gain</p>
+          </div>
+
+          <!-- ChatGPT helped me work out how to build the cards from the trail records.
+               The grid starts empty, and updateGrid() fills it with the hikes that match. -->
+          <div class="trail-grid" id="trail-grid"></div>
+          <noscript><p>Enable JavaScript to filter trails.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-content">
+      <a class="brand" href="#top"><span class="brand-mark" data-icon="mountain"></span><span>TrailMatch</span></a>
+      <p>Trail figures are approximate. Check the linked route guide and local conditions before heading out.</p>
+    </div>
+  </footer>
+
+  <!-- I used ChatGPT to figure out how to reuse one dialog for every hike.
+       openDetails() fills it with the selected hike, and method="dialog" lets the Close button dismiss it. -->
+  <dialog class="modal" id="modal" aria-labelledby="modal-title">
+    <div class="modal-top">
+      <h2 id="modal-title"></h2>
+      <form method="dialog"><button class="icon-button modal-close" aria-label="Close" autofocus><span data-icon="close"></span></button></form>
+    </div>
+    <div id="modal-content"></div>
+  </dialog>
+</body>
+</html>
