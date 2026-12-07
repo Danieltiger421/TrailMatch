@@ -18,7 +18,16 @@ Leaflet and polygon-clipping are already included in `vendor/`. You can open the
 
 ## Setup and running
 
-1. Unzip `project.zip`.
+### Option 1: Use the website (easiest)
+
+1. Go to **https://danieltiger421.github.io/TrailMatch/** in your browser.
+2. You should see the New England map and the radius search form. Scroll down to see the filters and hike cards.
+
+There's nothing to download or install. The site works on computers and phones.
+
+### Option 2: Run it on your own computer
+
+1. Download the project from [GitHub](https://github.com/Danieltiger421/TrailMatch) by clicking **Code**, then **Download ZIP**, or unzip `project.zip` if you were given it.
 2. Open the folder that contains `index.html`. If you see a second `TrailMatch` folder inside the first one, open the inner folder. Keep `index.html` with the other project files, including `assets/` and `vendor/`.
 3. Double-click `index.html` to open it in your browser. This method uses no terminal commands.
 4. You should see the New England map and the radius search form. Scroll down to see the filters and hike cards.
